@@ -108,5 +108,5 @@ transfer learning на одной лёгкой pretrained-модели из torc
 *Для установки выполнить*
 
 ```bash
-curl.exe -fL -o .\data\data.zip "https://huggingface.co/datasets/garythung/trashnet/resolve/main/dataset-resized.zip" [bash]
+curl.exe -fL -o .\data\data.zip "https://huggingface.co/datasets/garythung/trashnet/resolve/main/dataset-resized.zip"
 ```
