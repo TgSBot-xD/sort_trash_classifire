@@ -5,8 +5,8 @@ from PIL import Image
 from torch import nn
 from torch.utils.data import Dataset
 
-from configuration import generator, get_device
-from type import CheckpointType
+from configuration import configuration, generator, get_device
+from type.type import CheckpointType
 
 
 class Baseline(nn.Module):
@@ -46,11 +46,6 @@ class ModelCNN(nn.Module):
         self.dropout = nn.Dropout(dropout)
 
         self.head = nn.LazyLinear(num_classes, device=get_device)
-        # nn.init.xavier_normal_(
-        #     self.head.weight,
-        #     1,
-        #     generator=generator,
-        # )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.layer_one(x)
@@ -103,11 +98,17 @@ def save_checkpoint(
     checkpoint: CheckpointType = {
         # --- 1. Architecture ---
         "architecture": "trashNet",
-        "model_config": {"num_classes": 6, "dropout": 0.2},
+        "model_config": {
+            "num_classes": configuration["model_config"]["num_classes"],
+            "dropout": configuration["model_config"]["dropout"],
+        },
         "model": model.state_dict(),
         "class_names": ["cardboard", "glass", "metal", "paper", "plastic", "trash"],
-        "input_size": [128, 128],
-        "normalize": {"mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+        "input_size": configuration["input_size"],
+        "normalize": {
+            "mean": configuration["normalize"]["mean"],
+            "std": configuration["normalize"]["std"],
+        },
         # --- 2. Continue study ---
         "epoch": epoch + 1,
         "best_loss": loss,
@@ -122,7 +123,7 @@ def save_checkpoint(
 def load_checkpoint(path: Path = Path("best_model.pt")) -> CheckpointType | None:
 
     if path.exists():
-        checkpoint: CheckpointType = torch.load(path, get_device, weights_only=False)
+        checkpoint: CheckpointType = torch.load(path, get_device, weights_only=True)
     else:
         return None
 

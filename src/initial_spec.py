@@ -3,6 +3,7 @@ from importlib.metadata import packages_distributions, version
 
 
 def initial_spec_project():
+    print("-----------------Packages----------------")
     pkg_map = packages_distributions()
 
     used_packages = set()
@@ -13,6 +14,8 @@ def initial_spec_project():
 
     for pkg in sorted(used_packages, key=str.lower):
         print(f"{pkg}=={version(pkg)}")
+
+    print()
 
 
 if __name__ == "__main__":

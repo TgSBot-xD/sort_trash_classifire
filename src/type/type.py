@@ -33,6 +33,11 @@ class TrainConfigType(TypedDict):
     grad_norm_max: float
 
 
+class TestTrainType(TypedDict):
+    check_status: bool
+    last_epoch: int
+
+
 class ConfigurationType(TypedDict):
     last_epoch: int
     seed: int
@@ -41,3 +46,7 @@ class ConfigurationType(TypedDict):
     input_size: list[int]
     optimizer: OptimizerType
     train_config: TrainConfigType
+
+
+if __name__ == "__main__":
+    pass

@@ -12,6 +12,31 @@ from torchvision.transforms import v2
 from configuration import configuration, get_device
 
 
+def test_work(
+    X: torch.Tensor,
+    y: torch.Tensor,
+    model: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    criterion: nn.Module,
+    epochs: int,
+) -> None:
+    for _ in range(epochs):
+        X = X.to(get_device)
+        y = y.to(get_device)
+
+        optimizer.zero_grad()
+        model.train()
+
+        logits = model(X)
+        loss = criterion(logits, y)
+
+        loss.backward()
+
+        optimizer.step()
+
+        print("Loss: ", loss.item())
+
+
 def train_one_epoch(
     loader: torch.utils.data.DataLoader,
     model: nn.Module,
@@ -21,7 +46,9 @@ def train_one_epoch(
     print("-----------Train-----------")
     model.train()
 
-    for X, y in loader:
+    total_batches = len(loader)
+
+    for batch_index, (X, y) in enumerate(loader):
         X = X.to(get_device)
         y = y.to(get_device)
 
@@ -36,8 +63,10 @@ def train_one_epoch(
         nn.utils.clip_grad_norm_(model.parameters(), 0.5)
 
         optimizer.step()
+        remaining = total_batches - (batch_index + 1)
 
-        print("Loss: ", loss.item())
+        if remaining <= 3:
+            print("Loss: ", loss.item())
 
 
 def validation(
@@ -135,9 +164,9 @@ def finaly_test(
 transforms_image_train_aug = transforms.Compose(
     [
         v2.Resize((configuration["input_size"][0], configuration["input_size"][1])),
-        v2.RandomHorizontalFlip(),
-        v2.RandomRotation((-15, 15), v2.InterpolationMode.BILINEAR),
-        v2.ColorJitter(0.2, 0.2, 0.1),
+        v2.RandomHorizontalFlip(p=0.5),
+        v2.RandomRotation((-30, 30), v2.InterpolationMode.BILINEAR),
+        v2.ColorJitter(0.4, 0.4, 0.2),
         v2.ToImage(),
         v2.ToDtype(torch.float32, scale=True),
         v2.Normalize(
