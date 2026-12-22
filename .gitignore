@@ -1,3 +1,91 @@
-venv
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
-data/*
+# --- Виртуальные окружения ---
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.conda/
+
+# --- Тестирование и линтеры ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# --- Jupyter Notebook ---
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# --- PyTorch / ML / Data Science ---
+# Веса моделей и чекпоинты
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.h5
+*.pkl
+*.pickle
+checkpoints/
+models/
+weights/
+
+# Логи экспериментов (TensorBoard, WandB, MLflow и др.)
+runs/
+logs/
+wandb/
+mlruns/
+lightning_logs/
+*.tfevents*
+
+# Данные и кэш датасетов
+data/
+datasets/
+*.csv
+*.parquet
+*.feather
+*.arrow
+*.npy
+*.npz
+*.tfrecords
+.cache/
+
+# --- IDE и ОС ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

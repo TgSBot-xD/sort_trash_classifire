@@ -1,9 +1,32 @@
 from typing import Any, TypedDict
 
 
-class Checkpoint(TypedDict):
-    epoch: int
+class ModelConfigType(TypedDict):
+    num_classes: int
+    dropout: float
+
+
+class NormalizeType(TypedDict):
+    mean: list[float]
+    std: list[float]
+
+
+class CheckpointType(TypedDict):
+    architecture: str
+    model_config: ModelConfigType
     model: dict[str, Any]
-    optimizer: dict[str, Any]
-    criterion: dict[str, Any]
+    class_names: list[str]
+    input_size: list[int]
+    normalize: NormalizeType
+
+    epoch: int
     best_loss: float
+    optimizer: dict[str, Any]
+
+
+class ConfigurationType(TypedDict):
+    last_epoch: int
+    seed: int
+    model_config: ModelConfigType
+    normalize: NormalizeType
+    input_size: list[int]

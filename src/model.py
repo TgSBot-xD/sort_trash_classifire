@@ -4,41 +4,72 @@ import torch
 from PIL import Image
 from torch import nn
 from torch.utils.data import Dataset
-from torchvision import transforms
-from torchvision.transforms import v2
 
-from src.type import Checkpoint
+from configuration import generator, get_device
+from type import CheckpointType
 
 
-class baseline(nn.Module):
+class Baseline(nn.Module):
     def __init__(self) -> None:
         super().__init__()
 
 
-class Model_Cnn(nn.Module):
-    def __init__(self) -> None:
+class ModelCNN(nn.Module):
+    def __init__(self, num_classes: int, dropout: float = 0.2) -> None:
         super().__init__()
 
-        self.layer_one = nn.Conv2d(3, 16, 3)
+        self.layer_one = nn.Conv2d(3, 32, 3, device=get_device)
+        nn.init.kaiming_normal_(
+            self.layer_one.weight,
+            mode="fan_in",
+            nonlinearity="relu",
+            generator=generator,
+        )
+        if self.layer_one.bias is not None:
+            nn.init.zeros_(self.layer_one.bias)
+        self.batch_norm_one = nn.BatchNorm2d(32, device=get_device)
         self.gelu = nn.GELU()
-        self.layer_two = nn.Conv2d(16, 32, 3)
+
+        self.layer_two = nn.Conv2d(32, 64, 3, device=get_device)
+        nn.init.kaiming_normal_(
+            self.layer_two.weight,
+            mode="fan_in",
+            nonlinearity="relu",
+            generator=generator,
+        )
+        if self.layer_two.bias is not None:
+            nn.init.zeros_(self.layer_two.bias)
+
+        self.batch_norm_two = nn.BatchNorm2d(64, device=get_device)
         self.pooling = nn.AdaptiveAvgPool2d((6, 6))
         self.flatten = nn.Flatten()
-        self.head = nn.LazyLinear(6)
+        self.dropout = nn.Dropout(dropout)
 
-    def forward(self, x: torch.Tensor):
+        self.head = nn.LazyLinear(num_classes, device=get_device)
+        # nn.init.xavier_normal_(
+        #     self.head.weight,
+        #     1,
+        #     generator=generator,
+        # )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.layer_one(x)
+        x = self.batch_norm_one(x)
         x = self.gelu(x)
+
         x = self.layer_two(x)
-        x = self.gelu()
+        x = self.batch_norm_two(x)
+        x = self.gelu(x)
+
         x = self.pooling(x)
         x = self.flatten(x)
+        x = self.dropout(x)
         x = self.head(x)
 
         return x
 
 
-class Trash_Dataset(Dataset):
+class TrashDataset(Dataset):
     def __init__(self, paths, labels, transform=None) -> None:
         super().__init__()
 
@@ -47,10 +78,10 @@ class Trash_Dataset(Dataset):
 
         self.transform = transform
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.paths)
 
-    def __getitem__(self, index) -> tuple:
+    def __getitem__(self, index: int) -> tuple:
         image = Image.open(self.paths[index]).convert("RGB")
         label = self.labels[index]
 
@@ -61,28 +92,41 @@ class Trash_Dataset(Dataset):
 
 
 def save_checkpoint(
+    epoch: int,
     model: nn.Module,
     optimizer: torch.optim.Optimizer,
-    criterion: nn.Module,
-    epoch: int,
-    loss: torch.Tensor,
+    loss: float,
     path: Path = Path("best_model.pt"),
 ) -> None:
-    checkpoint: Checkpoint = {
-        "epoch": epoch + 1,
+    print("Best-loss update: ", loss)
+
+    checkpoint: CheckpointType = {
+        # --- 1. Architecture ---
+        "architecture": "trashNet",
+        "model_config": {"num_classes": 6, "dropout": 0.2},
         "model": model.state_dict(),
+        "class_names": ["cardboard", "glass", "metal", "paper", "plastic", "trash"],
+        "input_size": [128, 128],
+        "normalize": {"mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+        # --- 2. Continue study ---
+        "epoch": epoch + 1,
+        "best_loss": loss,
         "optimizer": optimizer.state_dict(),
-        "criterion": criterion.state_dict(),
-        "best_loss": loss.item(),
     }
 
     torch.save(checkpoint, path)
 
+    print(f"Checkpoint save to {path}")
 
-def load_checkpoint(path: Path = Path("best_model.pt")):
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    checkpoint: Checkpoint = torch.load(path, device, weights_only=False)
+def load_checkpoint(path: Path = Path("best_model.pt")) -> CheckpointType | None:
+
+    if path.exists():
+        checkpoint: CheckpointType = torch.load(path, get_device, weights_only=False)
+    else:
+        return None
+
+    print("Checkpoint load  success")
 
     return checkpoint
 
@@ -106,28 +150,6 @@ def get_dict_data(path: Path) -> tuple[list, list]:
                 labels.append(dict_columns[class_name])
 
     return paths, labels
-
-
-transform_image_train = transforms.Compose(
-    [
-        v2.Resize((256, 256)),
-        v2.RandomHorizontalFlip(),
-        v2.RandomRotation((-15, 15), v2.InterpolationMode.BILINEAR),
-        v2.ColorJitter(0.2, 0.2, 0.1),
-        v2.ToImage(),
-        v2.ToDtype(torch.float32, scale=True),
-        v2.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]),
-    ]
-)
-
-transform_image_validation = transforms.Compose(
-    [
-        v2.Resize((128, 128)),
-        v2.ToImage(),
-        v2.ToDtype(torch.float32, scale=True),
-        v2.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]),
-    ]
-)
 
 
 if __name__ == "__main__":

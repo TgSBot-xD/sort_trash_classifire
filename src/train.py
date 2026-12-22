@@ -1,0 +1,163 @@
+import torch
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+)
+from torch import nn
+from torchvision import transforms
+from torchvision.transforms import v2
+
+from configuration import configuration, get_device
+
+
+def train_one_epoch(
+    loader: torch.utils.data.DataLoader,
+    model: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    criterion: nn.Module,
+) -> None:
+    print("-----------Train-----------")
+    model.train()
+
+    for X, y in loader:
+        X = X.to(get_device)
+        y = y.to(get_device)
+
+        optimizer.zero_grad()
+        model.train()
+
+        logits = model(X)
+        loss = criterion(logits, y)
+
+        loss.backward()
+
+        nn.utils.clip_grad_norm_(model.parameters(), 0.5)
+
+        optimizer.step()
+
+        print("Loss: ", loss.item())
+
+
+def validation(
+    loader: torch.utils.data.DataLoader,
+    model: nn.Module,
+    criterion: nn.Module,
+) -> float:
+    print("-----------Validation-----------")
+    model.eval()
+
+    y_true = []
+    y_pred = []
+    all_loss = []
+    target_list = sorted(["cardboard", "glass", "metal", "paper", "plastic", "trash"])
+
+    for X, y in loader:
+        X = X.to(get_device)
+        y = y.to(get_device)
+        model.eval()
+
+        logits = model(X)
+        loss = criterion(logits, y)
+
+        all_loss.append(loss.item())
+        y_true.extend(y.cpu().tolist())
+        y_pred.extend(logits.argmax(dim=1).cpu().tolist())
+
+    accuracy = accuracy_score(y_true, y_pred)
+
+    macro_f1 = f1_score(y_true, y_pred, average="macro", zero_division=0)
+
+    cm = confusion_matrix(y_true, y_pred)
+    report = classification_report(
+        y_true,
+        y_pred,
+        target_names=target_list,
+        zero_division=0,
+    )
+
+    best_loss = sum(all_loss) / len(all_loss)
+
+    print("Loss: ", best_loss)
+    print("Accuracy: ", accuracy)
+    print("Confushed Matrix: ", cm)
+    print("Macro_f1: ", macro_f1)
+    print("Report: ", report)
+
+    return best_loss
+
+
+def finaly_test(
+    loader: torch.utils.data.DataLoader,
+    model: nn.Module,
+    criterion: nn.Module,
+) -> None:
+    print("-----------Test-----------")
+    model.eval()
+
+    y_true = []
+    y_pred = []
+    all_loss = []
+    target_list = sorted(["cardboard", "glass", "metal", "paper", "plastic", "trash"])
+
+    for X, y in loader:
+        X = X.to(get_device)
+        y = y.to(get_device)
+        model.eval()
+
+        logits = model(X)
+        loss = criterion(logits, y)
+
+        all_loss.append(loss.item())
+        y_true.extend(y.cpu().tolist())
+        y_pred.extend(logits.argmax(dim=1).cpu().tolist())
+
+    accuracy = accuracy_score(y_true, y_pred)
+
+    macro_f1 = f1_score(y_true, y_pred, average="macro", zero_division=0)
+
+    cm = confusion_matrix(y_true, y_pred)
+    report = classification_report(
+        y_true,
+        y_pred,
+        target_names=target_list,
+        zero_division=0,
+    )
+
+    print("Loss: ", sum(all_loss) / len(all_loss))
+    print("Accuracy: ", accuracy)
+    print("Confushed Matrix: ", cm)
+    print("Macro_f1: ", macro_f1)
+    print("Report: ", report)
+
+
+transforms_image_train_aug = transforms.Compose(
+    [
+        v2.Resize((configuration["input_size"][0], configuration["input_size"][1])),
+        v2.RandomHorizontalFlip(),
+        v2.RandomRotation((-15, 15), v2.InterpolationMode.BILINEAR),
+        v2.ColorJitter(0.2, 0.2, 0.1),
+        v2.ToImage(),
+        v2.ToDtype(torch.float32, scale=True),
+        v2.Normalize(
+            mean=configuration["normalize"]["mean"],
+            std=configuration["normalize"]["std"],
+        ),
+    ]
+)
+
+transforms_image_baseline = transforms.Compose(
+    [
+        v2.Resize((configuration["input_size"][0], configuration["input_size"][1])),
+        v2.ToImage(),
+        v2.ToDtype(torch.float32, scale=True),
+        v2.Normalize(
+            mean=configuration["normalize"]["mean"],
+            std=configuration["normalize"]["std"],
+        ),
+    ]
+)
+
+if __name__ == "__main__":
+    pass
