@@ -103,7 +103,17 @@ def save_checkpoint(
             "dropout": configuration["model_config"]["dropout"],
         },
         "model": model.state_dict(),
-        "class_names": ["cardboard", "glass", "metal", "paper", "plastic", "trash"],
+        "class_names": [
+            "Cardboard",
+            "Glass",
+            "Metal",
+            "Paper",
+            "Plastic",
+            "Food Organics",
+            "Miscellaneous Trash",
+            "Textile Trash",
+            "Vegetation",
+        ],
         "input_size": configuration["input_size"],
         "normalize": {
             "mean": configuration["normalize"]["mean"],
@@ -141,7 +151,6 @@ def get_dict_data(path: Path) -> tuple[list, list]:
 
     paths = []
     labels = []
-
     for class_name in class_names:
         class_dir = path / class_name
 

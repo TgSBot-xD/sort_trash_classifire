@@ -3,7 +3,7 @@ from torch import nn
 
 from configuration import configuration
 from initial_spec import initial_spec_project
-from loader import loader_test
+from dataset import loader_test
 from model import ModelCNN
 from parse_data import parse_args
 from train_model.train import test_work
@@ -24,7 +24,6 @@ scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
 
 if __name__ == "__main__":
     args = parse_args()
-    print(args)
 
     initial_spec_project()
 

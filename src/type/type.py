@@ -46,6 +46,7 @@ class ConfigurationType(TypedDict):
     input_size: list[int]
     optimizer: OptimizerType
     train_config: TrainConfigType
+    target_list: list[str]
 
 
 if __name__ == "__main__":

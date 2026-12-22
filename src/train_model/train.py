@@ -53,7 +53,6 @@ def train_one_epoch(
         y = y.to(get_device)
 
         optimizer.zero_grad()
-        model.train()
 
         logits = model(X)
         loss = criterion(logits, y)
@@ -80,7 +79,6 @@ def validation(
     y_true = []
     y_pred = []
     all_loss = []
-    target_list = sorted(["cardboard", "glass", "metal", "paper", "plastic", "trash"])
 
     for X, y in loader:
         X = X.to(get_device)
@@ -102,7 +100,7 @@ def validation(
     report = classification_report(
         y_true,
         y_pred,
-        target_names=target_list,
+        target_names=sorted(configuration["target_list"]),
         zero_division=0,
     )
 
@@ -128,7 +126,6 @@ def finaly_test(
     y_true = []
     y_pred = []
     all_loss = []
-    target_list = sorted(["cardboard", "glass", "metal", "paper", "plastic", "trash"])
 
     for X, y in loader:
         X = X.to(get_device)
@@ -150,7 +147,7 @@ def finaly_test(
     report = classification_report(
         y_true,
         y_pred,
-        target_names=target_list,
+        target_names=sorted(configuration["target_list"]),
         zero_division=0,
     )
 
@@ -165,8 +162,8 @@ transforms_image_train_aug = transforms.Compose(
     [
         v2.Resize((configuration["input_size"][0], configuration["input_size"][1])),
         v2.RandomHorizontalFlip(p=0.5),
-        v2.RandomRotation((-30, 30), v2.InterpolationMode.BILINEAR),
-        v2.ColorJitter(0.4, 0.4, 0.2),
+        v2.RandomResizedCrop(224, scale=(0.8, 1.0)),
+        v2.ColorJitter(0.1, 0.1, 0.1, 0),
         v2.ToImage(),
         v2.ToDtype(torch.float32, scale=True),
         v2.Normalize(

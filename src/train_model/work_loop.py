@@ -4,7 +4,7 @@ import torch
 from torch import nn
 
 from configuration import configuration
-from loader import loader_train, loader_val
+from dataset import loader_train, loader_val
 from model import load_checkpoint, save_checkpoint
 from train_model.train import train_one_epoch, validation
 
@@ -27,7 +27,7 @@ def train_loop(
         optimizer.load_state_dict(checkpoint["optimizer"])
 
     for _epoch in range(start_epoch, configuration["last_epoch"]):
-        if retrainig_count >= 3:
+        if retrainig_count >= 2:
             print("model is retrained")
             break
 
