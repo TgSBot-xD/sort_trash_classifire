@@ -24,9 +24,20 @@ class CheckpointType(TypedDict):
     optimizer: dict[str, Any]
 
 
+class OptimizerType(TypedDict):
+    learning_rate: float
+    weight_decay: float
+
+
+class TrainConfigType(TypedDict):
+    grad_norm_max: float
+
+
 class ConfigurationType(TypedDict):
     last_epoch: int
     seed: int
     model_config: ModelConfigType
     normalize: NormalizeType
     input_size: list[int]
+    optimizer: OptimizerType
+    train_config: TrainConfigType

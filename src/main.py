@@ -6,6 +6,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from configuration import configuration, generator
+from initial_spec import initial_spec_project
 from model import (
     ModelCNN,
     TrashDataset,
@@ -46,11 +47,17 @@ loader_test = DataLoader(dataset_test, 18, shuffle=False, generator=generator)
 
 model = ModelCNN(num_classes=configuration["model_config"]["num_classes"])
 criterion = nn.CrossEntropyLoss()
-optimizer = torch.optim.AdamW(model.parameters(), lr=0.01, weight_decay=0.1)
+optimizer = torch.optim.AdamW(
+    model.parameters(),
+    lr=configuration["optimizer"]["learning_rate"],
+    weight_decay=configuration["optimizer"]["weight_decay"],
+)
 scheduler = torch.optim.lr_scheduler.StepLR(optimizer, 1, 0.1)
 
 
 if __name__ == "__main__":
+    initial_spec_project()
+
     best_loss = float("inf")
     start_epoch = 0
     checkpoint = load_checkpoint()
