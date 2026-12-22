@@ -14,9 +14,8 @@ def parse_args() -> argparse.Namespace:
 
     parser.add_argument(
         "--test",
-        type=bool,
-        choices=[False, True],
-        default=False,
+        action=argparse.BooleanOptionalAction,
+        default=True,
         help="Режим работы модели",
     )
 

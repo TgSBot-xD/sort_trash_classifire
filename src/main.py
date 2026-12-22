@@ -24,6 +24,7 @@ scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
 
 if __name__ == "__main__":
     args = parse_args()
+    print(args)
 
     initial_spec_project()
 

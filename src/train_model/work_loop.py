@@ -26,12 +26,12 @@ def train_loop(
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
 
-    start = time.perf_counter()
     for _epoch in range(start_epoch, configuration["last_epoch"]):
         if retrainig_count >= 3:
             print("model is retrained")
             break
 
+        start = time.perf_counter()
         print(f"---------------Epoch: {_epoch + 1}--------------------")
         train_one_epoch(
             loader=loader_train,
