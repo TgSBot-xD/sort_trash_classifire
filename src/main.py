@@ -15,7 +15,6 @@ from model import (
     save_checkpoint,
 )
 from train import (
-    finaly_test,
     train_one_epoch,
     transforms_image_baseline,
     transforms_image_train_aug,
@@ -60,6 +59,7 @@ if __name__ == "__main__":
 
     best_loss = float("inf")
     start_epoch = 0
+    retrainig_count = 0
     checkpoint = load_checkpoint()
     if checkpoint is not None:
         start_epoch = checkpoint["epoch"]
@@ -68,6 +68,9 @@ if __name__ == "__main__":
         optimizer.load_state_dict(checkpoint["optimizer"])
 
     for _epoch in range(start_epoch, configuration["last_epoch"]):
+        if retrainig_count >= 3:
+            break
+
         print(f"---------------Epoch: {_epoch + 1}--------------------")
         train_one_epoch(
             loader=loader_train,
@@ -81,15 +84,11 @@ if __name__ == "__main__":
         if loss < best_loss:
             best_loss = loss
             save_checkpoint(_epoch, model, optimizer, best_loss)
+            retrainig_count = 0
+        else:
+            retrainig_count += 1
 
         if _epoch // 3 == 0:
             scheduler.step()
 
-    finaly_test(loader=loader_test, model=model, criterion=criterion)
-    save_checkpoint(
-        configuration["last_epoch"],
-        model,
-        optimizer,
-        best_loss,
-        Path("baseline_model.pt"),
-    )
+    # finaly_test(loader=loader_test, model=model, criterion=criterion)
