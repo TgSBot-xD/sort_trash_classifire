@@ -1,4 +1,5 @@
 import time
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -14,11 +15,17 @@ def train_loop(
     optimizer: torch.optim.Optimizer,
     criterion: nn.Module,
     scheduler: torch.optim.lr_scheduler.CosineAnnealingLR,
+    mode: str,
 ) -> None:
     best_loss = float("inf")
     start_epoch = 0
     retrainig_count = 0
-    checkpoint = load_checkpoint()
+    checkpoint = None
+
+    if mode == "train":
+        checkpoint = load_checkpoint()
+    elif mode == "transfer_learning":
+        checkpoint = load_checkpoint(Path("./transfer_model.pt"))
 
     if checkpoint is not None:
         start_epoch = checkpoint["epoch"]
@@ -27,7 +34,7 @@ def train_loop(
         optimizer.load_state_dict(checkpoint["optimizer"])
 
     for _epoch in range(start_epoch, configuration["last_epoch"]):
-        if retrainig_count >= 2:
+        if retrainig_count >= 3:
             print("model is retrained")
             break
 
@@ -48,7 +55,12 @@ def train_loop(
 
         if loss < best_loss:
             best_loss = loss
-            save_checkpoint(_epoch, model, optimizer, best_loss)
+            if mode == "train":
+                save_checkpoint(_epoch, model, optimizer, best_loss)
+            elif mode == "transfer_learning":
+                save_checkpoint(
+                    _epoch, model, optimizer, best_loss, Path("./transfer_model.pt")
+                )
             retrainig_count = 0
         else:
             retrainig_count += 1

@@ -9,11 +9,6 @@ from configuration import configuration, generator, get_device
 from type.type import CheckpointType
 
 
-class Baseline(nn.Module):
-    def __init__(self) -> None:
-        super().__init__()
-
-
 class ModelCNN(nn.Module):
     def __init__(self, num_classes: int, dropout: float = 0.2) -> None:
         super().__init__()

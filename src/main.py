@@ -1,12 +1,15 @@
+from pathlib import Path
+
 import torch
 from torch import nn
+from torchvision.models import mobilenet_v2
 
 from configuration import configuration
-from initial_spec import initial_spec_project
 from dataset import loader_test
-from model import ModelCNN
+from initial_spec import initial_spec_project
+from model import ModelCNN, load_checkpoint
 from parse_data import parse_args
-from train_model.train import test_work
+from train_model.train import finaly_test, mode_prediction, test_work
 from train_model.work_loop import train_loop
 
 model = ModelCNN(num_classes=configuration["model_config"]["num_classes"])
@@ -27,7 +30,7 @@ if __name__ == "__main__":
 
     initial_spec_project()
 
-    if args.test:
+    if args.test_train:
         features, labels = next(iter(loader_test))
         test_work(
             X=features,
@@ -39,9 +42,35 @@ if __name__ == "__main__":
         )
 
     if args.mode == "train":
-        train_loop(model, optimizer, criterion, scheduler)
+        train_loop(model, optimizer, criterion, scheduler, mode=args.mode)
 
     elif args.mode == "predict":
-        pass
+        mode_prediction(Path("./photo.jpg"), model)
 
-    # finaly_test(loader=loader_test, model=model, criterion=criterion)
+    elif args.mode == "transfer_learning":
+        model = mobilenet_v2()
+        with torch.no_grad():
+            model.features.requires_grad_(False)
+
+        head = nn.LazyLinear(6)
+        model.classifier[1] = head
+
+        trainable_params = [p for p in model.parameters() if p.requires_grad]
+
+        optimizer = torch.optim.AdamW(
+            trainable_params,
+            lr=configuration["optimizer"]["learning_rate"],
+            weight_decay=configuration["optimizer"]["weight_decay"],
+        )
+
+        train_loop(model, optimizer, criterion, scheduler, args.mode)
+
+    elif args.mode == "test":
+        checkpoint = load_checkpoint()
+
+        if checkpoint is not None:
+            start_epoch = checkpoint["epoch"]
+            best_loss = checkpoint["best_loss"]
+            model.load_state_dict(checkpoint["model"])
+            optimizer.load_state_dict(checkpoint["optimizer"])
+        finaly_test(loader=loader_test, model=model, criterion=criterion)

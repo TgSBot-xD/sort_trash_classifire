@@ -7,13 +7,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--mode",
         type=str,
-        choices=["train", "predict"],
+        choices=["train", "predict", "test", "transfer_learning"],
         required=True,
         help="Режим работы модели",
     )
 
     parser.add_argument(
-        "--test",
+        "--test-train",
         action=argparse.BooleanOptionalAction,
         default=True,
         help="Режим работы модели",
