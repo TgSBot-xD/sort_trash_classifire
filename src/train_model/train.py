@@ -111,6 +111,7 @@ def transfer_learning(
             print("Loss: ", loss.item())
 
 
+@torch.inference_mode()
 def validation(
     loader: torch.utils.data.DataLoader,
     model: nn.Module,
@@ -131,7 +132,7 @@ def validation(
         logits = model(X)
         loss = criterion(logits, y)
 
-        all_loss.append(loss.item())
+        all_loss.append(loss.item() * y.size(0))
         y_true.extend(y.cpu().tolist())
         y_pred.extend(logits.argmax(dim=1).cpu().tolist())
 
@@ -149,8 +150,6 @@ def validation(
         zero_division=0,
     )
 
-    best_loss = sum(all_loss) / len(all_loss)
-
     print("Loss: ", best_loss)
     print("Accuracy: ", accuracy)
     print("Confushed Matrix: ", cm)
@@ -161,6 +160,7 @@ def validation(
 
 
 # TODO: REBUILD or DELETE this function
+@torch.inference_mode()
 def finaly_test(
     loader: torch.utils.data.DataLoader,
     model: nn.Module,
@@ -168,7 +168,6 @@ def finaly_test(
 ) -> None:
     print("-----------Test-----------")
     model.eval()
-    torch.inference_mode()
 
     y_true = []
     y_pred = []

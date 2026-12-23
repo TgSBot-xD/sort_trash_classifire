@@ -3,7 +3,7 @@ import torch
 from type.type import ConfigurationType
 
 configuration: ConfigurationType = {
-    "last_epoch": 10,
+    "last_epoch": 50,
     "seed": 42,
     "model_config": {
         "num_classes": 6,
@@ -26,4 +26,5 @@ configuration: ConfigurationType = {
 }
 
 get_device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-generator = torch.Generator(device=get_device).manual_seed(configuration["seed"])
+generator_cpu = torch.Generator(device="cpu").manual_seed(configuration["seed"])
+generator_gpu = torch.Generator(device=get_device).manual_seed(configuration["seed"])

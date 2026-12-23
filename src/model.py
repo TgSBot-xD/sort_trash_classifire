@@ -5,7 +5,7 @@ from PIL import Image
 from torch import nn
 from torch.utils.data import Dataset
 
-from configuration import configuration, generator, get_device
+from configuration import configuration, generator_gpu, get_device
 from type.type import CheckpointType
 
 
@@ -13,29 +13,29 @@ class ModelCNN(nn.Module):
     def __init__(self, num_classes: int, dropout: float = 0.2) -> None:
         super().__init__()
 
-        self.layer_one = nn.Conv2d(3, 32, 3, device=get_device)
+        self.layer_one = nn.Conv2d(3, 64, 3, device=get_device)
         nn.init.kaiming_normal_(
             self.layer_one.weight,
             mode="fan_in",
             nonlinearity="relu",
-            generator=generator,
+            generator=generator_gpu,
         )
         if self.layer_one.bias is not None:
             nn.init.zeros_(self.layer_one.bias)
-        self.batch_norm_one = nn.BatchNorm2d(32, device=get_device)
+        self.batch_norm_one = nn.BatchNorm2d(64, device=get_device)
         self.gelu = nn.GELU()
 
-        self.layer_two = nn.Conv2d(32, 64, 3, device=get_device)
+        self.layer_two = nn.Conv2d(64, 128, 3, device=get_device)
         nn.init.kaiming_normal_(
             self.layer_two.weight,
             mode="fan_in",
             nonlinearity="relu",
-            generator=generator,
+            generator=generator_gpu,
         )
         if self.layer_two.bias is not None:
             nn.init.zeros_(self.layer_two.bias)
 
-        self.batch_norm_two = nn.BatchNorm2d(64, device=get_device)
+        self.batch_norm_two = nn.BatchNorm2d(128, device=get_device)
         self.pooling = nn.AdaptiveAvgPool2d((6, 6))
         self.flatten = nn.Flatten()
         self.dropout = nn.Dropout(dropout)
@@ -46,12 +46,13 @@ class ModelCNN(nn.Module):
         x = self.layer_one(x)
         x = self.batch_norm_one(x)
         x = self.gelu(x)
+        x = self.pooling(x)
 
         x = self.layer_two(x)
         x = self.batch_norm_two(x)
         x = self.gelu(x)
-
         x = self.pooling(x)
+
         x = self.flatten(x)
         x = self.dropout(x)
         x = self.head(x)

@@ -2,16 +2,17 @@ import time
 from pathlib import Path
 
 import torch
+import torchvision
 from torch import nn
 
 from configuration import configuration
 from dataset import loader_train, loader_val
 from model import load_checkpoint, save_checkpoint
-from train_model.train import train_one_epoch, validation
+from train_model.train import train_one_epoch, transfer_learning, validation
 
 
 def train_loop(
-    model: nn.Module,
+    model: nn.Module | torchvision.models.MobileNetV2,
     optimizer: torch.optim.Optimizer,
     criterion: nn.Module,
     scheduler: torch.optim.lr_scheduler.CosineAnnealingLR,
@@ -40,13 +41,21 @@ def train_loop(
 
         start = time.perf_counter()
         print(f"---------------Epoch: {_epoch + 1}--------------------")
-        train_one_epoch(
-            loader=loader_train,
-            model=model,
-            optimizer=optimizer,
-            criterion=criterion,
-            mode=mode,
-        )
+        if mode == "train":
+            train_one_epoch(
+                loader=loader_train,
+                model=model,
+                optimizer=optimizer,
+                criterion=criterion,
+                mode=mode,
+            )
+        elif mode == "transfer_learning":
+            transfer_learning(
+                loader=loader_train,
+                model=model,
+                optimizer=optimizer,
+                criterion=criterion,
+            )
 
         elapsed = time.perf_counter() - start
         throughput = len(loader_train) / elapsed

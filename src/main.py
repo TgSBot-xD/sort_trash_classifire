@@ -57,7 +57,7 @@ if __name__ == "__main__":
         mode_prediction(Path("./photo.jpg"), model)
 
     elif args.mode == "transfer_learning" and not args.test_train:
-        model = mobilenet_v2(weights=torchvision.models.MobileNet_V2_Weights)
+        model = mobilenet_v2(weights=torchvision.models.MobileNet_V2_Weights.DEFAULT)
         model.to(device=get_device)
         with torch.no_grad():
             model.features.requires_grad_(False)
@@ -80,4 +80,9 @@ if __name__ == "__main__":
         train_loop(model, optimizer, criterion, scheduler, args.mode)
 
     elif args.mode == "test" and not args.test_train:
+        # model = torchvision.models.mobilenet_v2(weights=None)
+        # model.classifier[1] = nn.Linear(model.classifier[1].in_features, 6)
+        # checkpoint = load_checkpoint(Path("./transfer_model.pt"))
+        # if checkpoint is not None:
+        #     model.load_state_dict(checkpoint["model"])
         finaly_test(loader=loader_test, model=model, criterion=criterion)

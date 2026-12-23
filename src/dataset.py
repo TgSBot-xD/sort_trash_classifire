@@ -3,7 +3,7 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader
 
-from configuration import configuration, generator
+from configuration import configuration, generator_cpu
 from model import TrashDataset, get_dict_data
 from train_model.train import transforms_image_baseline, transforms_image_train_aug
 
@@ -27,6 +27,6 @@ dataset_validation = TrashDataset(
 )
 dataset_test = TrashDataset(test_paths, test_labels, transforms_image_baseline)
 
-loader_train = DataLoader(dataset_train_aug, 18, shuffle=True, generator=generator)
-loader_val = DataLoader(dataset_validation, 18, shuffle=False, generator=generator)
-loader_test = DataLoader(dataset_test, 18, shuffle=False, generator=generator)
+loader_train = DataLoader(dataset_train_aug, 18, shuffle=True, generator=generator_cpu)
+loader_val = DataLoader(dataset_validation, 18, shuffle=False, generator=generator_cpu)
+loader_test = DataLoader(dataset_test, 18, shuffle=False, generator=generator_cpu)
