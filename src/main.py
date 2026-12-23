@@ -30,7 +30,7 @@ if __name__ == "__main__":
 
     checkpoint = load_checkpoint()
 
-    if checkpoint is not None:
+    if checkpoint is not None and not args.test_train:
         model.load_state_dict(checkpoint["model"])
 
     initial_spec_project()
@@ -46,13 +46,13 @@ if __name__ == "__main__":
             epochs=20,
         )
 
-    if args.mode == "train":
+    if args.mode == "train" and not args.test_train:
         train_loop(model, optimizer, criterion, scheduler, mode=args.mode)
 
-    elif args.mode == "predict":
+    elif args.mode == "predict" and not args.test_train:
         mode_prediction(Path("./photo.jpg"), model)
 
-    elif args.mode == "transfer_learning":
+    elif args.mode == "transfer_learning" and not args.test_train:
         model = mobilenet_v2()
         with torch.no_grad():
             model.features.requires_grad_(False)
@@ -70,5 +70,5 @@ if __name__ == "__main__":
 
         train_loop(model, optimizer, criterion, scheduler, args.mode)
 
-    elif args.mode == "test":
+    elif args.mode == "test" and not args.test_train:
         finaly_test(loader=loader_test, model=model, criterion=criterion)

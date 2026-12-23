@@ -51,7 +51,6 @@ def train_one_epoch(
 ) -> None:
     print("-----------Train-----------")
     model.train()
-    torch.inference_mode(mode=False)
 
     total_batches = len(loader)
 
@@ -114,7 +113,6 @@ def validation(
 ) -> float:
     print("-----------Validation-----------")
     model.eval()
-    torch.inference_mode(mode=True)
 
     y_true = []
     y_pred = []
@@ -165,7 +163,6 @@ def finaly_test(
 ) -> None:
     print("-----------Test-----------")
     model.eval()
-    torch.inference_mode(mode=True)
 
     y_true = []
     y_pred = []
