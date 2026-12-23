@@ -28,6 +28,11 @@ scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
 if __name__ == "__main__":
     args = parse_args()
 
+    checkpoint = load_checkpoint()
+
+    if checkpoint is not None:
+        model.load_state_dict(checkpoint["model"])
+
     initial_spec_project()
 
     if args.test_train:
@@ -66,11 +71,4 @@ if __name__ == "__main__":
         train_loop(model, optimizer, criterion, scheduler, args.mode)
 
     elif args.mode == "test":
-        checkpoint = load_checkpoint()
-
-        if checkpoint is not None:
-            start_epoch = checkpoint["epoch"]
-            best_loss = checkpoint["best_loss"]
-            model.load_state_dict(checkpoint["model"])
-            optimizer.load_state_dict(checkpoint["optimizer"])
         finaly_test(loader=loader_test, model=model, criterion=criterion)
