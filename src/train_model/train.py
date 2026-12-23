@@ -45,12 +45,17 @@ def test_work(
 
 def train_one_epoch(
     loader: torch.utils.data.DataLoader,
-    model: nn.Module,
+    model: nn.Module | torchvision.models.MobileNetV2,
     optimizer: torch.optim.Optimizer,
     criterion: nn.Module,
+    mode: str = "train",
 ) -> None:
     print("-----------Train-----------")
-    model.train()
+    if mode == "transfer_learning":
+        model.eval()
+        model.classifier.train()
+    else:
+        model.train()
 
     total_batches = len(loader)
 
@@ -113,7 +118,7 @@ def validation(
 ) -> float:
     print("-----------Validation-----------")
     model.eval()
-
+    torch.inference_mode()
     y_true = []
     y_pred = []
     all_loss = []
@@ -134,7 +139,7 @@ def validation(
 
     macro_f1 = f1_score(y_true, y_pred, average="macro", zero_division=0)
 
-    best_loss = sum(all_loss) / len(all_loss)
+    best_loss = sum(all_loss) / len(loader.dataset)
 
     cm = confusion_matrix(y_true, y_pred)
     report = classification_report(
@@ -163,6 +168,7 @@ def finaly_test(
 ) -> None:
     print("-----------Test-----------")
     model.eval()
+    torch.inference_mode()
 
     y_true = []
     y_pred = []
@@ -230,7 +236,6 @@ transforms_image_train_aug = transforms.Compose(
     [
         v2.Resize((configuration["input_size"][0], configuration["input_size"][1])),
         v2.RandomHorizontalFlip(p=0.5),
-        v2.RandomResizedCrop(90, scale=(0.8, 1.0)),
         v2.ColorJitter(0.1, 0.1, 0.1, 0),
         v2.ToImage(),
         v2.ToDtype(torch.float32, scale=True),

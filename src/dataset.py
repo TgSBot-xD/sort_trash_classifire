@@ -15,7 +15,8 @@ validation_paths, test_paths, validation_labels, test_labels = train_test_split(
     temp_paths,
     temp_labels,
     test_size=0.50,
-    shuffle=False,
+    shuffle=True,
+    stratify=temp_labels,
     random_state=configuration["seed"],
 )
 

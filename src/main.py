@@ -1,18 +1,22 @@
 from pathlib import Path
 
 import torch
+import torchvision
 from torch import nn
 from torchvision.models import mobilenet_v2
 
-from configuration import configuration
-from dataset import loader_test
+from configuration import configuration, get_device
+from dataset import loader_test, loader_train
 from initial_spec import initial_spec_project
 from model import ModelCNN, load_checkpoint
 from parse_data import parse_args
 from train_model.train import finaly_test, mode_prediction, test_work
 from train_model.work_loop import train_loop
 
-model = ModelCNN(num_classes=configuration["model_config"]["num_classes"])
+model = ModelCNN(
+    num_classes=configuration["model_config"]["num_classes"],
+    dropout=configuration["model_config"]["dropout"],
+)
 criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.AdamW(
     model.parameters(),
@@ -36,7 +40,7 @@ if __name__ == "__main__":
     initial_spec_project()
 
     if args.test_train:
-        features, labels = next(iter(loader_test))
+        features, labels = next(iter(loader_train))
         test_work(
             X=features,
             y=labels,
@@ -53,7 +57,8 @@ if __name__ == "__main__":
         mode_prediction(Path("./photo.jpg"), model)
 
     elif args.mode == "transfer_learning" and not args.test_train:
-        model = mobilenet_v2()
+        model = mobilenet_v2(weights=torchvision.models.MobileNet_V2_Weights)
+        model.to(device=get_device)
         with torch.no_grad():
             model.features.requires_grad_(False)
 
@@ -66,6 +71,10 @@ if __name__ == "__main__":
             trainable_params,
             lr=configuration["optimizer"]["learning_rate"],
             weight_decay=configuration["optimizer"]["weight_decay"],
+        )
+
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=configuration["last_epoch"], eta_min=1e-6
         )
 
         train_loop(model, optimizer, criterion, scheduler, args.mode)

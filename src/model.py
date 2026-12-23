@@ -98,17 +98,7 @@ def save_checkpoint(
             "dropout": configuration["model_config"]["dropout"],
         },
         "model": model.state_dict(),
-        "class_names": [
-            "Cardboard",
-            "Glass",
-            "Metal",
-            "Paper",
-            "Plastic",
-            "Food Organics",
-            "Miscellaneous Trash",
-            "Textile Trash",
-            "Vegetation",
-        ],
+        "class_names": configuration["target_list"],
         "input_size": configuration["input_size"],
         "normalize": {
             "mean": configuration["normalize"]["mean"],

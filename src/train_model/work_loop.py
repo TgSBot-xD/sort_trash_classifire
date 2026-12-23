@@ -45,6 +45,7 @@ def train_loop(
             model=model,
             optimizer=optimizer,
             criterion=criterion,
+            mode=mode,
         )
 
         elapsed = time.perf_counter() - start
